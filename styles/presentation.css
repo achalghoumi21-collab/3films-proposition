@@ -103,7 +103,7 @@ section.bleu { background: var(--bleu); border-top: 0; }
 .tableau tbody th { font-weight: 600; width: 26%; }
 .tableau td { color: var(--texte-2); width: 37%; }
 .tableau td:last-child { color: var(--ecran); }
-@media (max-width: 700px) { .tableau, .tableau tbody, .tableau tr, .tableau th, .tableau td { display: block; width: auto; } .tableau thead { display: none; } .tableau tbody th { border: 0; padding-bottom: 4px; } .tableau td { border: 0; padding: 2px 0; } .tableau td:last-child { padding-bottom: 16px; border-bottom: 1px solid var(--trait); } .tableau td::before { content: attr(data-t) " : "; color: var(--texte-3); } }
+@media (max-width: 700px) { .tableau, .tableau tbody, .tableau tr, .tableau th, .tableau td { display: block; width: auto; } .tableau thead { display: none; } .tableau tbody th { border: 0; padding-bottom: 4px; width: auto; } .tableau td { border: 0; padding: 2px 0; } .tableau td:last-child { padding-bottom: 16px; border-bottom: 1px solid var(--trait); } .tableau td::before { content: attr(data-t) " : "; color: var(--texte-3); } }
 
 /* brand */
 .signe { display: flex; align-items: center; gap: clamp(20px, 4vw, 56px); flex-wrap: wrap; margin-top: clamp(32px, 6vh, 64px); }
