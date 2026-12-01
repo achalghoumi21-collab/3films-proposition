@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Trois films pour ce soir, choisis avec toi dans tout le catalogue, là où tu peux les regarder.">
+<title>3 films</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Crect x='6' y='8' width='5' height='16' rx='1.4' fill='%23E5354B'/%3E%3Crect x='13.5' y='8' width='5' height='16' rx='1.4' fill='%2318A77A'/%3E%3Crect x='21' y='8' width='5' height='16' rx='1.4' fill='%234F6BFF'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+
+<!-- Icons, drawn for this prototype (24 px grid, 1.75 stroke). -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-retour" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+  <symbol id="i-coche" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2L18.5 8"/></symbol>
+  <symbol id="i-fermer" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2"/><circle cx="9" cy="16.5" r="2"/></symbol>
+  <symbol id="i-lien" viewBox="0 0 24 24"><path d="M10.2 13.8a3.6 3.6 0 0 0 5.1 0l3-3a3.6 3.6 0 0 0-5.1-5.1l-1 1"/><path d="M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-3 3a3.6 3.6 0 0 0 5.1 5.1l1-1"/></symbol>
+  <symbol id="i-rejouer" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M5 4.5v3.6h3.6"/></symbol>
+  <symbol id="i-sortie" viewBox="0 0 24 24"><path d="M13.5 5.5h5v5"/><path d="m18.5 5.5-7.2 7.2"/><path d="M17.5 14v3.5a1 1 0 0 1-1 1h-10a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1H10"/></symbol>
+  <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="11" cy="11" r="5.5"/><path d="m15.2 15.2 4.3 4.3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
+  <symbol id="i-etoile" viewBox="0 0 24 24"><path d="m12 4.5 2.3 4.8 5.2.7-3.8 3.6.9 5.2-4.6-2.5-4.6 2.5.9-5.2L4.5 10l5.2-.7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+  <symbol id="i-fleche" viewBox="0 0 24 24"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></symbol>
+</svg>
+
+<div id="app" class="app" data-vue="demarrage">
+  <noscript><p class="sans-js">3 films a besoin de JavaScript pour chercher dans le catalogue.</p></noscript>
+</div>
+<div id="voile" class="voile" hidden></div>
+<div id="feuilles"></div>
+<div id="annonces" class="annonces" role="status" aria-live="polite"></div>
+
+<script src="scripts/noyau.js" defer></script>
+<script src="scripts/moteur.js" defer></script>
+<script src="scripts/mouvement.js" defer></script>
+<script src="scripts/champs.js" defer></script>
+<script src="scripts/vues.js" defer></script>
+<script src="scripts/feuilles.js" defer></script>
+<script src="scripts/principal.js" defer></script>
+</body>
+</html>
