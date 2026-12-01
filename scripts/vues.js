@@ -22,18 +22,25 @@
   const libelle = (q, id) => (q.options.find((o) => o.id === id) || { label: id }).label;
 
   // ---------- pieces ----------
-  const marque = () => html`<a class="marque marque--couleur" href="#" data-action="accueil" aria-label="3 films, accueil"><span class="marque__signe" aria-hidden="true"><i></i><i></i><i></i></span><span class="marque__nom">${TX.marque}</span></a>`;
+  const marque = () => html`<a class="marque marque--couleur" href="#" data-action="accueil" aria-label="${TX.accueil.retour}"><span class="marque__signe" aria-hidden="true"><i></i><i></i><i></i></span><span class="marque__nom">${TX.marque}</span></a>`;
 
+  // The foot of the page: where the data comes from, then what TMDB asks of those who use it:
+  // its logo, smaller than the brand, and its sentence, as on the current site. Only the
+  // demonstration adds that it is a proposal.
   function sources(complet = true) {
     const lien = (nom, url) => html`<a href="${url}"${T3.dehors}>${nom}</a>`;
     const date = E.meta && E.meta.sources ? T3.dateLongue(E.meta.sources.availability[0]) : "";
-    const phrase = T3.esc(TX.sources)
+    const phrase = T3.brut(T3.esc(TX.sources)
       .replace("{tmdb}", lien("TMDB", "https://www.themoviedb.org/"))
       .replace("{jw}", lien("JustWatch", "https://www.justwatch.com/fr"))
       .replace("{wd}", lien("Wikidata (CC0)", "https://www.wikidata.org/"))
-      .replace("{date}", T3.esc(date));
-    // hosted: the page says itself why the films carry a title instead of their poster
-    return complet ? html`${T3.brut(phrase)} ${remplir(TX.prototype, { v: E.config.version })}${T3.HEBERGE ? " " + TX.heberge : ""}` : html`${TX.prototypeCourt} ${T3.brut(phrase)}`;
+      .replace("{date}", T3.esc(date)));
+    if (!complet) return html`${T3.DEMONSTRATION ? TX.prototypeCourt + " " : ""}${phrase} ${TX.tmdbFr}`;
+    const v = { v: E.config.version };
+    // hosted on claude.ai: the page says itself why the films carry a title instead of their poster
+    const dit = T3.DEMONSTRATION ? remplir(TX.prototype, v) + (T3.HEBERGE ? " " + TX.heberge : "") : remplir(TX.version, v);
+    return html`<span>${phrase} ${dit}</span>
+      <span class="tmdb"><a class="tmdb__logo" href="https://www.themoviedb.org/"${T3.dehors} aria-label="TMDB"><img src="${T3.LOGO_TMDB}" alt="" width="77" height="10"></a><span><span lang="en">${TX.tmdb}</span><br>${TX.tmdbFr}</span></span>`;
   }
 
   // The poster a film gets when its image is missing or cannot be loaded: its title, set as one.
@@ -200,7 +207,7 @@
   // ---------- the films ----------
   function sceneResultats() {
     const [a, , c] = TX.resultats.titre;
-    return noeud(html`
+    const s = noeud(html`
       <section class="scene resultats" data-vue="resultats" aria-labelledby="res-titre">
         <div class="ambiance" aria-hidden="true"><img alt=""><img alt=""></div>
         <div class="scene__defile"><div class="scene__in">
@@ -215,7 +222,7 @@
           <h1 class="resultats__titre" id="res-titre" tabindex="-1"><span class="a-reveler" data-part="avant">${a}</span><span class="trois a-reveler"></span><span class="a-reveler" data-part="apres">${c}</span></h1>
           <p class="resume a-reveler"></p>
           <div class="salle-vide a-reveler" hidden></div>
-          <div class="trio" role="group" aria-label="Tes films"></div>
+          <div class="trio" role="group" aria-label="${TX.resultats.groupe}"></div>
           <section class="suite a-reveler" hidden><h2 class="suite__titre"></h2><div class="suite__liste"></div></section>
           <footer class="sources a-reveler">${sources()}</footer>
         </div></div>
@@ -229,6 +236,9 @@
           <div class="compte__centre"><div class="compte__nombre"></div><p class="compte__legende"></p></div>
         </div>
       </section>`);
+    const logo = $(".tmdb__logo img", s);
+    logo.addEventListener("error", () => logo.closest(".tmdb__logo").remove(), { once: true });
+    return s;
   }
 
   function image(img, url) {
@@ -242,12 +252,12 @@
   function infosHTML(f, rang) {
     const R = TX.resultats;
     const o = T3.offres(f, E.config, T3.plateformesChoisies(E.reponses, E.config));
-    const types = { flatrate: "abonnement", free: "gratuit", ads: "gratuit avec pub" };
+    const types = R.types;
     const metas = [
       f.year ? html`<span>${f.year}</span>` : "",
       f.runtime ? html`<span>${T3.duree(f.runtime)}</span>` : "",
-      f.language ? html`<span>VO ${T3.langue(f.language, E.config)}</span>` : "",
-      f.note ? html`<span title="Note des spectateurs sur TMDB">${icone("etoile")}<span class="sr">Note TMDB </span>${T3.decimal(f.note)}</span>` : "",
+      f.language ? html`<span>${remplir(R.vo, { langue: T3.langue(f.language, E.config) })}</span>` : "",
+      f.note ? html`<span title="${R.note}">${icone("etoile")}<span class="sr">${R.noteLue} </span>${T3.decimal(f.note)}</span>` : "",
     ];
     const mentions = (f.flags || []).filter((x) => x.mention).map((x) => x.mention);
     const lignes = [
@@ -265,7 +275,7 @@
       <div class="pourquoi">${(f.sentences || []).map((s) => html`<p>${s.text}</p>`)}</div>
       <ul class="offres">${lignes.length ? lignes : html`<li class="offre">${R.sansOffre}</li>`}</ul>
       <div class="actions">
-        <a class="bouton bouton--moyen" href="${T3.urlOuRegarder(f.id)}"${T3.dehors} aria-label="${R.ou} ${f.title} (nouvel onglet)">${R.ou}${icone("sortie", "icone--s")}</a>
+        <a class="bouton bouton--moyen" href="${T3.urlOuRegarder(f.id)}"${T3.dehors} aria-label="${remplir(R.ouOnglet, { titre: f.title })}">${R.ou}${icone("sortie", "icone--s")}</a>
         <span class="actions__autres"><button class="lien" data-action="vu">${R.vu}</button><button class="lien" data-action="non">${R.non}</button></span>
       </div>`;
   }
@@ -675,7 +685,7 @@
     if (vue === "resultats" || vue === "accueil") E.retourDirect = false;
     ecrireAdresse(historique);
     document.querySelector('meta[name="theme-color"]').setAttribute("content", couleur(vue));
-    document.title = vue === "resultats" ? "3 films pour ce soir" : estEtape(vue) ? `${TX.etapes[vue].nom}, 3 films` : "3 films";
+    document.title = vue === "resultats" ? TX.onglet.resultats : estEtape(vue) ? remplir(TX.onglet.etape, { nom: TX.etapes[vue].nom }) : TX.onglet.accueil;
     $("#app").dataset.vue = vue;
     majEtapes();
     const arrivee = transition(de, vue);

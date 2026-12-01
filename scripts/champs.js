@@ -50,7 +50,7 @@
     const cherche = q.type === "films" || q.type === "persons";
     const forme = cherche ? "recherche" : id === "Q16" ? "bascule" : compact ? "puces" : FORME_DE[id] || "puces";
     const limite = C.limites[id];
-    const muet = !compact && C.muets.includes(id);
+    const muet = !compact && T3.LEGENDES_MUETTES.includes(id);
     // a legend, not a tag of its own level: a step sets it under its h1, the sheet under an h3
     const legende = forme === "bascule" ? "" : html`<p class="champ__nom ${muet ? "sr" : ""}" role="heading" aria-level="${compact ? 4 : 2}"><span>${nom(q)}</span>${limite ? html`<small>${limite}</small>` : ""}</p>`;
     return html`<section class="champ champ--${forme}" data-champ="${id}"${cherche ? T3.brut(` data-recherche="${q.type}"`) : ""}>

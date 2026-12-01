@@ -6,8 +6,21 @@
   const T3 = window.T3;
   // Set by the single-file build (construire.py): worker source and data are embedded in the page.
   const INTEGRE = window.__T3_INTEGRE__ || null;
-  const BASE = new URL("data/v1.0.0/", document.baseURI);
+  const balise = (nom) => { const m = document.querySelector(`meta[name="${nom}"]`); return m ? m.content : null; };
+
+  // The demonstration says what it is (a proposal, not the site) and may sit in a sub-folder of
+  // its host. A page without <meta name="t3-demonstration"> is the real site.
+  T3.DEMONSTRATION = balise("t3-demonstration") !== null;
+
+  // Where the data and the engine live, as on the current site (js/core.js): the data address is
+  // read in <meta name="seance-data">, relative to the page (build_dist.py writes it there); the
+  // Worker is found from this file, two folders up. The demonstration keeps both beside its page.
+  const CE_FICHIER = document.currentScript ? document.currentScript.src : "";
+  const BASE = new URL(balise("seance-data") || "data/v1.0.0/", document.baseURI);
+  const MOTEUR = T3.DEMONSTRATION || !CE_FICHIER ? new URL("engine/worker.js", document.baseURI) : new URL("../../engine/worker.js", CE_FICHIER);
   const AFFICHES = "https://image.tmdb.org/t/p/"; // the only outside resource, as on the current site
+  // The official TMDB logo, beside the page as on the current site.
+  T3.LOGO_TMDB = INTEGRE && INTEGRE.logo ? INTEGRE.logo : "img/tmdb-logo.svg";
 
   async function octets(id) {
     const bin = atob(document.getElementById(id).textContent.trim());
@@ -28,7 +41,7 @@
     constructor() {
       this.worker = INTEGRE
         ? new Worker(URL.createObjectURL(new Blob([INTEGRE.worker], { type: "text/javascript" })))
-        : new Worker(new URL("engine/worker.js", document.baseURI), { type: "module" });
+        : new Worker(MOTEUR, { type: "module" });
       this.suivant = 0;
       this.attente = new Map();
       this.worker.onmessage = (e) => {

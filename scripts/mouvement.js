@@ -58,19 +58,22 @@
   const expoOut = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
   const quadOut = (t) => 1 - (1 - t) * (1 - t);
   T3.rouler = (ecrire, de, a, { duree = 400, courbe = "quad" } = {}) => new Promise((fini) => {
-    if (de === a || de === null || T3.reduit()) { ecrire(a); fini(); return; }
+    if (de === a || de === null || duree <= 0 || T3.reduit()) { ecrire(a); fini(); return; }
     const f = courbe === "expo" ? expoOut : quadOut;
     const t0 = performance.now();
-    let arrete = false;
+    let fait = false, garde = 0;
+    const finir = () => { if (fait) return; fait = true; clearTimeout(garde); ecrire(a); fini(); };
     const pas = (t) => {
-      if (arrete) return;
+      if (fait) return;
       const k = Math.min(1, (t - t0) / duree);
+      if (k >= 1) { finir(); return; }
       ecrire(Math.round(de + (a - de) * f(k)));
-      if (k < 1) requestAnimationFrame(pas);
-      else fini();
+      requestAnimationFrame(pas);
     };
     requestAnimationFrame(pas);
-    T3.rouler.arreter = () => { arrete = true; ecrire(a); fini(); };
+    // a page in the background gets no frames: the count still ends, a moment late at worst
+    garde = setTimeout(finir, duree + 300);
+    T3.rouler.arreter = finir;
   });
 
   // A poster that leans toward the pointer, on a spring (decorative: fine pointers only).

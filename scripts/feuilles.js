@@ -107,7 +107,7 @@
     const metas = [
       f.year ? html`<span>${f.year}</span>` : "",
       f.runtime ? html`<span>${T3.duree(f.runtime)}</span>` : "",
-      f.language ? html`<span>VO ${T3.langue(f.language, E.config)}</span>` : "",
+      f.language ? html`<span>${remplir(R.vo, { langue: T3.langue(f.language, E.config) })}</span>` : "",
       f.note ? html`<span>${icone("etoile")}${T3.decimal(f.note)}</span>` : "",
     ];
     const corps = noeud(html`

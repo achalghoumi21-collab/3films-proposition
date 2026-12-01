@@ -566,6 +566,11 @@ img { display: block; max-width: 100%; }
 
 .sources { margin-top: clamp(44px, 9vh, 96px); padding-top: 20px; border-top: 1px solid var(--trait); font-size: 12.5px; line-height: 1.6; color: var(--texte-3); max-width: 70em; }
 .sources a { text-underline-offset: 3px; }
+.sources > span { display: block; }
+/* the credit TMDB asks for: its logo, kept smaller than the brand, next to its sentence */
+.sources > .tmdb { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; }
+.tmdb__logo { flex: none; padding-top: 5px; line-height: 0; }
+.tmdb__logo img { display: block; height: 10px; width: auto; }
 
 /* the count: every film in the catalogue, then three, inside a film leader */
 .compte { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; pointer-events: none; }
