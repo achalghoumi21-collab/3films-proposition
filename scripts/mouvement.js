@@ -76,10 +76,30 @@
     T3.rouler.arreter = finir;
   });
 
+  // Each drawing of a step has one part that moves: the star twinkles, the heart beats, the
+  // clap claps, the corn pops, the sign says no, the screen comes on. Played once at a time:
+  // when the step arrives, or under the pointer.
+  const DOUX = "cubic-bezier(.3, .7, .4, 1)";
+  const GESTES = {
+    lune: { duree: 680, images: [{ transform: "none" }, { transform: "scale(.2) rotate(-60deg)", offset: .32 }, { transform: "scale(1.3) rotate(18deg)", offset: .7 }, { transform: "none" }] },
+    coeur: { duree: 640, images: [{ transform: "none" }, { transform: "scale(1.2)", offset: .28 }, { transform: "scale(.95)", offset: .52 }, { transform: "scale(1.1)", offset: .74 }, { transform: "none" }] },
+    clap: { duree: 600, images: [{ transform: "none" }, { transform: "rotate(-15deg)", offset: .42 }, { transform: "rotate(12deg)", offset: .6 }, { transform: "rotate(12deg)", offset: .74 }, { transform: "none" }] },
+    popcorn: { duree: 640, images: [{ transform: "none" }, { transform: "translateY(-3.2px) rotate(-7deg)", offset: .3 }, { transform: "none", offset: .56 }, { transform: "translateY(-1.5px) rotate(5deg)", offset: .76 }, { transform: "none" }] },
+    interdit: { duree: 520, images: [{ transform: "none" }, { transform: "translateX(-2.2px)", offset: .18 }, { transform: "translateX(2.2px)", offset: .4 }, { transform: "translateX(-1.4px)", offset: .62 }, { transform: "translateX(.8px)", offset: .82 }, { transform: "none" }] },
+    ecran: { duree: 560, images: [{ opacity: 1 }, { opacity: .3, offset: .18 }, { opacity: 1, offset: .36 }, { opacity: .55, offset: .5 }, { opacity: 1, offset: .68 }, { opacity: 1 }] },
+  };
+  T3.geste = (picto, { delai = 0 } = {}) => {
+    if (!picto || T3.reduit()) return;
+    const nom = (/picto--(\w+)/.exec(picto.getAttribute("class") || "") || [])[1];
+    const part = picto.querySelector(".bouge"), g = GESTES[nom];
+    if (!part || !g || part.getAnimations().length) return;
+    T3.jouer(part, g.images.map((k) => ({ easing: DOUX, ...k })), { duration: g.duree, delay: delai, easing: "linear" });
+  };
+
   // A poster that leans toward the pointer, on a spring (decorative: fine pointers only).
-  T3.incliner = (affiche) => {
+  // `cible` is what leans; `ampleur` scales the angle (a small card leans less than a poster).
+  T3.incliner = (affiche, { cible = affiche.querySelector(".affiche__incline"), ampleur = 1 } = {}) => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const cible = affiche.querySelector(".affiche__incline");
     const reflet = affiche.querySelector(".affiche__reflet");
     let rx = 0, ry = 0, vx = 0, vy = 0, tx = 0, ty = 0, boucle = 0;
     const RAIDEUR = 170, AMORTI = 20;
@@ -97,7 +117,7 @@
       if (T3.reduit() || e.pointerType !== "mouse") return;
       const r = affiche.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      ty = (px - .5) * 11; tx = (.5 - py) * 8;
+      ty = (px - .5) * 11 * ampleur; tx = (.5 - py) * 8 * ampleur;
       if (reflet) { reflet.style.setProperty("--mx", (px * 100).toFixed(1) + "%"); reflet.style.setProperty("--my", (py * 100).toFixed(1) + "%"); }
       if (!boucle) { dernier = performance.now(); boucle = requestAnimationFrame(pas); }
     });

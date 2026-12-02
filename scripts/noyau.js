@@ -32,6 +32,12 @@
     return t.content.firstElementChild;
   };
   T3.icone = (id, cls = "") => T3.brut(`<svg class="icone ${cls}" aria-hidden="true" focusable="false"><use href="#i-${id}"/></svg>`);
+  // The drawing of a step. Unlike an icon it is copied inline from the sprite of index.html:
+  // behind a <use> its moving part could not be reached.
+  T3.picto = (nom, cls = "") => {
+    const dessin = document.getElementById("p-" + nom);
+    return T3.brut(`<svg class="picto picto--${nom} ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${dessin ? dessin.innerHTML : ""}</svg>`);
+  };
 
   // ---------- formats ----------
   const LOCALE = "fr-FR";
@@ -62,6 +68,8 @@
   T3.VUE_DE = Object.fromEntries(Object.entries(T3.ETAPE_DE).map(([vue, etape]) => [etape, vue]));
   // one colour per step, in the order of the three frames, twice round
   T3.COULEUR_DE = { e1: "rouge", e2: "vert", e3: "bleu", e4: "rouge", e5: "vert", e6: "bleu" };
+  // one drawing per step (the symbols p-… of index.html)
+  T3.PICTO_DE = { e1: "lune", e2: "coeur", e3: "clap", e4: "popcorn", e5: "interdit", e6: "ecran" };
   T3.questionsDe = (config, vue) => config.questions.filter((q) => q.step === T3.ETAPE_DE[vue]);
   // legends that only repeat the title of their step: kept for screen readers
   // (settings.legends_screen_reader_only on the current site)

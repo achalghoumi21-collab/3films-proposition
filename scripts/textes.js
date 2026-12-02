@@ -26,7 +26,9 @@
       e6: { nom: "Ta salle", titre: "Tu regardes où ?", aide: "Coche tes abonnements : on met en avant ce que tu peux lancer tout de suite. Rien de coché, on cherche partout." },
       affiche: "À l'affiche", voirFilms: "À l'affiche : voir mes 3 films",
       retour: "Retour", suite: "Continuer", passer: "Passer", films: "Voir mes 3 films",
-      rail: "Les étapes", etape: "Étape {n} sur 6, {nom}",
+      rail: "Les étapes", etape: "Étape {n} sur 6, {nom}", etapeReglee: "Étape {n} sur 6, {nom}, réglée",
+      // on the poster of a step: what « Location et achat » says once switched off, and what is left out
+      sansLocation: "Sans location ni achat", encore: "et {n} de plus",
       passent: "films possibles", passe: "film possible",
       famille: "« En famille » a réglé la classification sur « Tous publics ». Tu peux la changer dans « Tes limites ».",
     },

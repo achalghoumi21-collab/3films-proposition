@@ -75,10 +75,25 @@
   T3.majN = majN;
 
   // ---------- the six steps ----------
+  // The strip: six frames of film, one per step, each with its drawing. It is drawn twice, dark
+  // and lit; the lit copy shows through a window cut over the frame of the current step, so
+  // that the light can slide from one frame to the next.
+  const cadre = (v) => html`${T3.picto(T3.PICTO_DE[v])}<span class="rail__nom">${TX.etapes[v].nom}</span><i class="rail__coche">${icone("coche")}</i>`;
   const rail = (vue) => html`
-    <nav class="rail" aria-label="${TX.etapes.rail}"><ol>${T3.ETAPES.map((v, i) => html`
-      <li><button class="rail__pas ${v === vue ? "ici" : ""}" data-vers="${v}"${v === vue ? T3.brut(' aria-current="step"') : ""} aria-label="${remplir(TX.etapes.etape, { n: i + 1, nom: TX.etapes[v].nom })}"><i></i><span>${TX.etapes[v].nom}</span></button></li>`)}
-    </ol></nav>`;
+    <nav class="rail" aria-label="${TX.etapes.rail}"><div class="rail__zone">
+      <ol class="rail__bande">${T3.ETAPES.map((v, i) => html`
+        <li><button class="rail__pas" data-vers="${v}"${v === vue ? T3.brut(' aria-current="step"') : ""} aria-label="${remplir(TX.etapes.etape, { n: i + 1, nom: TX.etapes[v].nom })}">${cadre(v)}</button></li>`)}
+      </ol>
+      <div class="rail__lumiere" aria-hidden="true">${T3.ETAPES.map((v) => html`<span class="rail__pas">${cadre(v)}</span>`)}</div>
+    </div></nav>`;
+
+  // The poster of a step, on a wide screen: its drawing, its name and, under it, what has been
+  // answered, set like the credits at the foot of a film poster. Two other posters wait behind.
+  const affiche = (vue) => html`
+    <div class="etape__image" aria-hidden="true" data-entree><div class="pile"><div class="pile__incline">
+      <i class="pile__carte pile__carte--3"></i><i class="pile__carte pile__carte--2"></i>
+      <div class="pile__carte pile__face"><i class="pile__filet"></i>${T3.picto(T3.PICTO_DE[vue], "pile__picto")}<b class="pile__nom">${TX.etapes[vue].nom}</b><span class="pile__dits"></span></div>
+    </div></div></div>`;
 
   function sceneEtape(vue) {
     const R = TX.etapes, t = R[vue], n = T3.ETAPES.indexOf(vue) + 1;
@@ -86,7 +101,7 @@
       <section class="scene etape" data-vue="${vue}" data-couleur="${T3.COULEUR_DE[vue]}" aria-labelledby="${vue}-titre">
         <div class="scene__defile"><div class="scene__in">
           <div class="barre">
-            <button class="rond" data-action="retour" aria-label="${R.retour}">${icone("retour")}</button>
+            <div class="barre__gauche"><button class="rond" data-action="retour" aria-label="${R.retour}">${icone("retour")}</button>${marque()}</div>
             ${rail(vue)}
             <button class="affiche-lien" data-action="films" aria-label="${R.voirFilms}"><span class="trio-mini" aria-hidden="true"><i></i><i></i><i></i></span><span class="affiche-lien__nom">${R.affiche}</span></button>
           </div>
@@ -95,6 +110,7 @@
               <p class="etape__nom" data-entree><span class="etape__no" aria-hidden="true">${n}</span><span>${t.nom}</span></p>
               <h1 class="etape__titre" id="${vue}-titre" tabindex="-1">${t.titre}</h1>
               ${t.aide ? html`<p class="etape__aide" data-entree>${t.aide}</p>` : ""}
+              ${affiche(vue)}
             </header>
             <div class="etape__champs">${T3.questionsDe(E.config, vue).map((q) => T3.champs.bloc(q.id))}</div>
           </div>
@@ -105,8 +121,31 @@
         </div></div>
       </section>`);
     T3.champs.brancher(s);
+    // the window of light stands over the frame of this step
+    $(".rail__lumiere", s).style.setProperty("--k", String(n - 1));
+    // under the pointer a drawing plays its part: a frame of the strip, or the poster, which also leans
+    const sombres = $$(".rail__bande .picto", s), clairs = $$(".rail__lumiere .picto", s);
+    $$(".rail__bande .rail__pas", s).forEach((b, i) => b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { T3.geste(sombres[i]); T3.geste(clairs[i]); } }));
+    const pile = $(".pile", s);
+    T3.incliner(pile, { cible: $(".pile__incline", pile), ampleur: .7 });
+    pile.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") T3.geste($(".pile__picto", pile)); });
     return s;
   }
+
+  // What a step holds, in words: the options chosen, the films and the people kept.
+  function dits(vue) {
+    const out = [];
+    for (const q of T3.questionsDe(E.config, vue)) {
+      const v = E.reponses[q.id];
+      if (v === undefined) continue;
+      if (q.id === "Q16") { if (v === "non") out.push(TX.etapes.sansLocation); continue; }
+      if (q.type === "single") out.push(libelle(q, v));
+      else if (q.type === "multi") out.push(...v.map((id) => libelle(q, id)));
+      else out.push(...v.map((id) => (E.etiquettes.get(`${q.type}:${id}`) || {}).label).filter(Boolean));
+    }
+    return out;
+  }
+  const LIGNES = 4; // lines of credits a poster holds
 
   // What is chosen, which steps hold an answer, and what the main button says.
   function majEtapes() {
@@ -115,7 +154,13 @@
     const pleines = T3.ETAPES.map((v) => T3.reponsesDe(E.reponses, E.config, v) > 0);
     T3.ETAPES.forEach((vue, k) => {
       const s = scenes[vue];
-      $$(".rail__pas", s).forEach((b, i) => b.classList.toggle("remplie", pleines[i]));
+      // both copies of the strip, the dark one and the lit one
+      $$(".rail__pas", s).forEach((b, i) => b.classList.toggle("remplie", pleines[i % 6]));
+      $$(".rail__bande .rail__pas", s).forEach((b, i) => b.setAttribute("aria-label", remplir(pleines[i] ? R.etapeReglee : R.etape, { n: i + 1, nom: R[T3.ETAPES[i]].nom })));
+      const lignes = dits(vue);
+      const montre = lignes.length > LIGNES ? [...lignes.slice(0, LIGNES - 1), remplir(R.encore, { n: lignes.length - LIGNES + 1 })] : lignes;
+      const credits = $(".pile__dits", s), cle = montre.join("\n");
+      if (credits.dataset.cle !== cle) { credits.dataset.cle = cle; credits.replaceChildren(...montre.map((t) => noeud(html`<span>${t}</span>`))); }
       const texte = E.retourDirect || vue === "e6" ? R.films : pleines[k] ? R.suite : R.passer;
       const span = $("[data-action=suite] span", s);
       if (span.textContent !== texte) span.textContent = texte;
@@ -174,7 +219,7 @@
   }
   function battre(scene) {
     $$(".trio-mini i", scene).forEach((c, i) => T3.jouer(c, [{ transform: "none" }, { transform: "translateY(-6px) scaleX(.08)", offset: .45 }, { transform: "none" }], { duration: 620, delay: i * 90, easing: "ease-in-out" }));
-    T3.jouer($(".affiche-lien", scene), [{ backgroundColor: "rgba(247, 243, 234, .3)" }, { backgroundColor: "rgba(247, 243, 234, 0)" }], { duration: 900, easing: "ease" });
+    T3.jouer($(".affiche-lien", scene), [{ backgroundColor: "#5A5A60" }, { backgroundColor: "#000" }], { duration: 900, easing: "ease" });
   }
 
   // Every change of an answer goes through here, wherever it was made (a step, « Affiner »).
@@ -597,7 +642,8 @@
       T3.leverMots($(".etape__titre", s), { depart, pas: 34, duree: 640 });
       T3.cascade($$(".etape__tete [data-entree]", s), { depart, pas: 70 });
       T3.cascade($$(".champ__nom:not(.sr), .choix > li, .humeurs > li, .plateforme, .puce, .recherche, .bascule, .aide", $(".etape__champs", s)), { depart: depart + 130, pas: 30, max: 360, dy: 14 });
-      T3.jouer($(".rail__pas.ici i", s), [{ transform: "scale(.6)" }, { transform: "none" }], { duration: 520, delay: depart + 120 });
+      // the drawing in the lit frame of the strip plays its part
+      T3.geste($$(".rail__lumiere .picto", s)[T3.ETAPES.indexOf(vue)], { delai: depart + 420 });
     }
   }
 
@@ -617,12 +663,23 @@
       return Promise.resolve();
     }
     const avance = T3.VUES.indexOf(vers) > T3.VUES.indexOf(de);
-    const inA = $(".scene__in", A), inB = $(".scene__in", B);
+    // Between two steps the bar and the foot hold their place and only the middle travels:
+    // the two strips lie one on the other, and the eye follows the light, not a second bar.
+    const entreEtapes = estEtape(de) && estEtape(vers);
+    const inA = $(entreEtapes ? ".etape__corps" : ".scene__in", A), inB = $(entreEtapes ? ".etape__corps" : ".scene__in", B);
     const D = T3.DUREES.scene, C = T3.COURBES.trajet;
     const anime = (el, k, o) => el.animate(k, { duration: D, easing: C, fill: "both", ...o });
     const anims = [];
     A.classList.add("en-jeu"); B.classList.add("en-jeu");
     if (avance) $(".scene__defile", B).scrollTop = 0;
+
+    // Meanwhile the light of the strip slides from the frame it leaves to the one it reaches.
+    if (entreEtapes) {
+      const lampe = $(".rail__lumiere", B), st = getComputedStyle(lampe);
+      const g = st.columnGap, r = st.getPropertyValue("--r").trim() || "7px";
+      const fenetre = (k) => `inset(0 calc(${5 - k} * (100% + ${g}) / 6) 0 calc(${k} * (100% + ${g}) / 6) round ${r})`;
+      anims.push(anime(lampe, [{ clipPath: fenetre(T3.ETAPES.indexOf(de)) }, { clipPath: fenetre(T3.ETAPES.indexOf(vers)) }], { duration: 540, delay: 180 }));
+    }
 
     // The frame of the home that opens on a step (or closes on it) is the one of its colour.
     const etape = estEtape(vers) ? vers : de;

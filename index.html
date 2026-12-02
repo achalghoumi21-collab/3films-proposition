@@ -30,6 +30,14 @@
   <symbol id="i-etoile" viewBox="0 0 24 24"><path d="m12 4.5 2.3 4.8 5.2.7-3.8 3.6.9 5.2-4.6-2.5-4.6 2.5.9-5.2L4.5 10l5.2-.7z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
   <symbol id="i-fleche" viewBox="0 0 24 24"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></symbol>
+  <!-- One drawing per step, solid, on the same grid. The part marked "bouge" is the one that
+       moves: the page copies each drawing inline, so that this part can be reached. -->
+  <symbol id="p-lune" viewBox="0 0 24 24"><path d="M19.6 14.4A8.4 8.4 0 1 1 9.6 4.4a7.2 7.2 0 0 0 10 10z"/><path class="bouge" d="M17.4 3.4l.85 2.35 2.35.85-2.35.85-.85 2.35-.85-2.35-2.35-.85 2.35-.85z"/></symbol>
+  <symbol id="p-coeur" viewBox="0 0 24 24"><path class="bouge" d="M12 20.5C7 16.4 3 13 3 8.9 3 6.1 5.1 4 7.7 4 9.4 4 11 4.9 12 6.3 13 4.9 14.6 4 16.3 4 18.9 4 21 6.1 21 8.9c0 4.1-4 7.5-9 11.6z"/></symbol>
+  <symbol id="p-clap" viewBox="0 0 24 24"><path d="M3.2 11.2h17.6v7.6a2 2 0 0 1-2 2H5.2a2 2 0 0 1-2-2z"/><g transform="rotate(-12 3.4 10.5)"><path class="bouge" d="M3.2 10.3V7.9a1 1 0 0 1 1-1h3.6L6 10.3zM9.7 6.9h3l-1.8 3.4h-3zM14.6 6.9h3l-1.8 3.4h-3zM19.5 6.9h.3a1 1 0 0 1 1 1v2.4h-3.1z"/></g></symbol>
+  <symbol id="p-popcorn" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.4 11.4h13.2l-1.5 8.7a1.2 1.2 0 0 1-1.2 1H8.1a1.2 1.2 0 0 1-1.2-1zM9.3 13.2l.5 6h1.3l-.3-6zM13.2 13.2l-.3 6h1.3l.5-6z"/><g class="bouge"><path d="M7.2 8.4h9.6v3H7.2z"/><circle cx="8.4" cy="8.5" r="2.9"/><circle cx="15.6" cy="8.5" r="2.9"/><circle cx="12" cy="6.3" r="3.3"/></g></symbol>
+  <symbol id="p-interdit" viewBox="0 0 24 24"><path class="bouge" fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM7.4 10.4h9.2a.6.6 0 0 1 .6.6v2a.6.6 0 0 1-.6.6H7.4a.6.6 0 0 1-.6-.6v-2a.6.6 0 0 1 .6-.6z"/></symbol>
+  <symbol id="p-ecran" viewBox="0 0 24 24"><path class="bouge" fill-rule="evenodd" d="M4.6 4.2h14.8a2 2 0 0 1 2 2v8.6a2 2 0 0 1-2 2H4.6a2 2 0 0 1-2-2V6.2a2 2 0 0 1 2-2zM10.2 7.6v5.8l5-2.9z"/><path d="M11 16.8h2V19h2.8a.9.9 0 0 1 0 1.8H8.2a.9.9 0 0 1 0-1.8H11z"/></symbol>
 </svg>
 
 <div id="app" class="app" data-vue="demarrage">

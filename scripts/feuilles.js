@@ -72,9 +72,9 @@
   // the cards behind the sheet.
   T3.ouvrirAffiner = () => {
     const A = TX.affiner;
-    const corps = noeud(html`<div class="affiner">${T3.ETAPES.map((v, i) => html`
+    const corps = noeud(html`<div class="affiner">${T3.ETAPES.map((v) => html`
       <section class="affiner__etape">
-        <h3 class="affiner__nom"><span class="etape__no" aria-hidden="true">${i + 1}</span>${TX.etapes[v].nom}</h3>
+        <h3 class="affiner__nom">${T3.picto(T3.PICTO_DE[v])}${TX.etapes[v].nom}</h3>
         ${T3.questionsDe(E.config, v).map((q) => T3.champs.bloc(q.id, { compact: true }))}
       </section>`)}</div>`);
     const decompte = noeud(html`<p class="direct direct--feuille"><span class="direct__nombre" data-compteur></span><span class="direct__texte">${TX.etapes.passent}</span></p>`);

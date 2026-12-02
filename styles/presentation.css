@@ -134,6 +134,13 @@ section.bleu { background: var(--bleu); border-top: 0; }
 .lumieres span:nth-child(1) i { --c: var(--rouge-lumiere); }
 .lumieres span:nth-child(2) i { --c: var(--vert-lumiere); }
 .lumieres span:nth-child(3) i { --c: var(--bleu-lumiere); }
+/* the six drawings of the steps */
+.dessins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: clamp(32px, 6vh, 64px); }
+@media (min-width: 860px) { .dessins { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.dessin { display: grid; align-content: space-between; gap: 22px; min-height: clamp(132px, 13vw, 176px); padding: 18px 16px 14px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px rgba(247, 243, 234, .1); }
+.dessin svg { width: clamp(40px, 4.6vw, 60px); height: auto; fill: var(--ecran); }
+.dessin figcaption { font-size: 14px; line-height: 1.35; color: var(--texte-2); }
+.dessin figcaption b { display: block; color: var(--ecran); font-weight: 600; }
 .specimen { margin-top: clamp(32px, 6vh, 64px); display: grid; gap: clamp(28px, 4vw, 56px); }
 @media (min-width: 860px) { .specimen { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 .specimen__grand { font-family: var(--serif); font-stretch: 86%; font-weight: 700; font-size: clamp(54px, 8vw, 124px); line-height: .92; letter-spacing: -.018em; }

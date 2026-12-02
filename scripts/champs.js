@@ -95,7 +95,7 @@
     const r = await E.moteur.appeler("labels", veux);
     for (const it of r.films) E.etiquettes.set(`films:${it.id}`, it);
     for (const it of r.persons) E.etiquettes.set(`persons:${it.id}`, it);
-    T3.champs.rendre();
+    T3.vues.majEtapes(); // the chips, and the credits on the posters of the steps
   };
 
   // Search in the catalogue (films, people): type, pick, the pick becomes a chip.
